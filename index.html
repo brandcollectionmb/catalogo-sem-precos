@@ -119,6 +119,15 @@
       .thumb .ph-im { position: absolute; inset: 0; background-repeat: no-repeat; }
       .thumb.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
       .card-photo img.ph-im { width: 100%; height: 100%; object-fit: cover; }
+      .card-photo { cursor: zoom-in; }
+      .lb { position: fixed; inset: 0; background: rgba(20, 8, 16, .88); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+      .lb[hidden] { display: none; }
+      .lb-box { position: relative; max-width: 94vw; }
+      .lb-media img { display: block; max-width: 92vw; max-height: 80vh; width: auto; height: auto; border-radius: 12px; background: #fff; }
+      .lb-sprite { width: min(88vw, 74vh); aspect-ratio: 1 / 1; border-radius: 12px; background-color: #fff; }
+      .lb-cap { color: #fff; text-align: center; margin-top: 12px; font-weight: 700; font-size: .95rem; line-height: 1.4; }
+      .lb-x { position: absolute; top: -14px; right: -14px; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: var(--accent); font-size: 1.5rem; line-height: 1; cursor: pointer; box-shadow: var(--shadow); }
+
       .card-photo .ph-fb { position: absolute; inset: 0; background-repeat: no-repeat; opacity: 0; }
 
       .card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -728,6 +737,8 @@ var PHOTO_ROWS = {"1":10,"2":10,"3":10,"4":10,"5":10,"6":10,"7":4,"8":2,"9":3,"1
           setQty(di, cartQty(di) - 1);
           return;
         }
+        var ph = e.target.closest(".card-photo");
+        if (ph) { openLb(ph); return; }
         var btn = e.target.closest(".thumb");
         if (!btn) return;
         var card = btn.closest(".card");
@@ -738,6 +749,37 @@ var PHOTO_ROWS = {"1":10,"2":10,"3":10,"4":10,"5":10,"6":10,"7":4,"8":2,"9":3,"1
         var ths = card.querySelectorAll(".thumb");
         for (var j = 0; j < ths.length; j++) ths[j].classList.toggle("on", j === k);
       });
+      function openLb(ph) {
+        var card = ph.closest(".card");
+        var name = "";
+        if (card) { var h = card.querySelector("h3"); if (h) name = h.textContent; }
+        var vis = ph.querySelector(".ph-im.on") || ph.querySelector(".ph-im") || ph.querySelector(".ph-fb");
+        if (!vis) return;
+        var media = document.getElementById("lbMedia");
+        var cap = document.getElementById("lbCap");
+        if (vis.tagName === "IMG") {
+          media.innerHTML = '<img src="' + vis.getAttribute("src") + '" alt="">';
+        } else {
+          var st = (vis.getAttribute("style") || "").replace(/"/g, "&quot;");
+          media.innerHTML = '<div class="lb-sprite" style="' + st + '"></div>';
+        }
+        cap.textContent = name;
+        var lb = document.getElementById("lb");
+        lb.hidden = false;
+        document.body.style.overflow = "hidden";
+      }
+      function closeLb() {
+        var lb = document.getElementById("lb");
+        if (!lb) return;
+        lb.hidden = true;
+        document.getElementById("lbMedia").innerHTML = "";
+        document.body.style.overflow = "";
+      }
+
+      document.getElementById("lbClose").addEventListener("click", closeLb);
+      document.getElementById("lb").addEventListener("click", function (e) { if (e.target === this) closeLb(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLb(); });
+
 
       chipsEl.addEventListener("click", function (e) {
         var btn = e.target.closest(".chip");
@@ -882,5 +924,13 @@ var PHOTO_ROWS = {"1":10,"2":10,"3":10,"4":10,"5":10,"6":10,"7":4,"8":2,"9":3,"1
         } catch (e) { /* sem limpeza do endereço, a página segue normal */ }
       })();
     </script>
+  
+    <div id="lb" class="lb" hidden>
+      <div class="lb-box">
+        <button type="button" class="lb-x" id="lbClose" aria-label="Fechar">&times;</button>
+        <div class="lb-media" id="lbMedia"></div>
+        <div class="lb-cap" id="lbCap"></div>
+      </div>
+    </div>
   </body>
 </html>
